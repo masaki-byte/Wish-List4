@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wish List</title>
+    <style>
+        :root {
+            --primary-color: #000000;
+            --secondary-color: #ffffff;
+            --neutral-dark: #1a1a1a;
+            --neutral-light: #f8f9fa;
+            --neutral-grey: #6c757d;
+            --border-color: #e5e5e5;
+            --bg-color: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--neutral-light);
+            color: var(--neutral-dark);
+            margin: 0;
+            padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--bg-color);
+            padding: 30px;
+            border-radius: 0px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--primary-color);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .auth-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            max-width: 400px;
+        }
+
+        #user-info {
+            font-size: 11px;
+            color: var(--neutral-grey);
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 0px;
+            border: 1px solid var(--primary-color);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: var(--secondary-color); }
+        .btn-primary:hover { background-color: #333333; border-color: #333333; }
+        
+        .btn-secondary { background-color: var(--secondary-color); color: var(--primary-color); }
+        .btn-secondary:hover { background-color: var(--neutral-light); }
+        
+        .btn-danger { background-color: transparent; color: #cc0000; border-color: #cc0000; }
+        .btn-danger:hover { background-color: #cc0000; color: white; }
+        
+        .btn-detail { background-color: transparent; color: var(--primary-color); font-size: 11px; padding: 4px 12px; }
+        .btn-detail:hover { background-color: var(--primary-color); color: var(--secondary-color); }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sort-zone {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        select {
+            padding: 8px 12px;
+            border-radius: 0px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            font-size: 13px;
+            outline: none;
+        }
+        select:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* テーブルスタイル */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 12px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: transparent;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--neutral-grey);
+            border-bottom: 2px solid var(--primary-color);
+            text-transform: uppercase;
+            padding-bottom: 10px;
+        }
+
+        .col-photo { width: 90px; text-align: center; }
+        .col-name { width: 35%; }
+        .col-brand { width: 15%; }
+        .col-price { width: 12%; }
+        .col-detail { width: 10%; text-align: center; }
+        .col-buy { width: 8%; text-align: center; }
+
+        .thumbnail {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            background-color: transparent;
+            border: none;
+        }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .item-category {
+            font-size: 11px;
+            color: var(--neutral-dark);
+            background: var(--neutral-light);
+            display: inline-block;
+            padding: 2px 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 4px;
+        }
+        .item-location {
+            font-size: 12px;
+            color: var(--neutral-grey);
+            margin-top: 2px;
+        }
+
+        .purchased-row {
+            background-color: #fafafa;
+            opacity: 0.5;
+        }
+        .purchased-row .item-title {
+            text-decoration: line-through;
+        }
+
+        /* モーダルスタイル */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 0px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            border: 1px solid var(--primary-color);
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px; right: 20px;
+            font-size: 20px; cursor: pointer;
+            color: var(--neutral-grey);
+        }
+        .close-btn:hover { color: var(--primary-color); }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .form-group input[type="text"], 
+        .form-group input[type="number"], 
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+            border-radius: 0px;
+            font-size: 13px;
+            outline: none;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--primary-color);
+        }
+        
+        .file-input-wrapper {
+            margin-top: 5px;
+        }
+
+        /* 詳細用表示スタイル */
+        .detail-photos {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .detail-img {
+            width: 80px; height: 80px; object-fit: cover; border: 1px solid var(--border-color);
+        }
+        .detail-links a {
+            display: block; margin-bottom: 6px; color: var(--primary-color); font-size: 13px; text-decoration: none;
+            border-bottom: 1px dashed var(--border-color); padding-bottom: 2px; width: fit-content;
+        }
+        .detail-links a:hover { border-bottom-style: solid; }
+
+        .group-header {
+            background-color: var(--neutral-light);
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        /* 設定用タグ管理スタイル */
+        .master-tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .master-tag {
+            display: inline-flex;
+            align-items: center;
+            background: var(--neutral-light);
+            padding: 4px 10px;
+            font-size: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .master-tag .remove-btn {
+            margin-left: 8px;
+            cursor: pointer;
+            color: #cc0000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 data-i18n="title">Wish List</h1>
+        <div class="auth-zone">
+            <button class="btn-secondary" onclick="openSettingModal()" data-i18n="settingBtn">設定</button>
+        </div>
+    </header>
+
+    <div class="controls">
+        <button class="btn-primary" onclick="openAddModal()" data-i18n="addBtn">商品を追加</button>
+        <div class="sort-zone">
+            <label for="sort-select" data-i18n="sortLabel">並び替え</label>
+            <select id="sort-select" onchange="renderList()">
+                <option value="price-asc" data-i18n="sort_priceAsc">【価格の安い順】</option>
+                <option value="price-desc" data-i18n="sort_priceDesc">【価格の高い順】</option>
+                <option value="brand" data-i18n="sort_brand">【ブランドごと】</option>
+                <option value="category" data-i18n="sort_category">【分類ごと】</option>
+                <option value="payment" data-i18n="sort_payment">【決済方法ごと】</option>
+                <option value="location" data-i18n="sort_location">【買う場所ごと】</option>
+            </select>
+        </div>
+    </div>
+
+    <table id="wish-table">
+        <thead>
+            <tr>
+                <th class="col-photo" data-i18n="th_photo">写真</th>
+                <th class="col-name" data-i18n="th_name">商品名</th>
+                <th class="col-brand" data-i18n="th_brand">ブランド</th>
+                <th class="col-price" data-i18n="th_price">値段</th>
+                <th class="col-detail" data-i18n="th_detail">詳細</th>
+                <th class="col-buy" data-i18n="th_buy">購入</th>
+            </tr>
+        </thead>
+        <tbody id="wish-list-body">
+            </tbody>
+    </table>
+</div>
+
+<div id="add-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('add-modal')">&times;</span>
+        <h2 id="modal-title" data-i18n="modalAddTitle" style="margin-top: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.5px;">商品を追加</h2>
+        <form id="item-form" onsubmit="saveItem(event)">
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label for="form-name" data-i18n="lbl_name">商品名 *</label>
+                <input type="text" id="form-name" required>
+            </div>
+            <div class="form-group">
+                <label for="form-category" data-i18n="lbl_category">分類（文房具、家電など）</label>
+                <input type="text" id="form-category" list="list-category">
+                <datalist id="list-category"></datalist>
+            </div>
+            <div class="form-group">
+                <label for="form-location" data-i18n="lbl_location">買う場所（店舗名やAmazonなど）</label>
+                <input type="text" id="form-location" list="list-location">
+                <datalist id="list-location"></datalist>
+            </div>
+            <div class="form-group">
+                <label for="form-brand" data-i18n="lbl_brand">ブランド</label>
+                <input type="text" id="form-brand" list="list-brand">
+                <datalist id="list-brand"></datalist>
+            </div>
+            <div class="form-group">
+                <label for="form-price" data-i18n="lbl_price">値段 (半角数字)</label>
+                <input type="number" id="form-price" min="0">
+            </div>
+            <div class="form-group">
+                <label for="form-photos" data-i18n="lbl_photo">写真（デバイスから複数選択可）</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="form-photos" accept="image/*" multiple onchange="handleFileSelect(event)">
+                </div>
+                <div id="file-preview" class="detail-photos"></div>
+            </div>
+            <div class="form-group">
+                <label for="form-links" data-i18n="lbl_link">リンクURL (複数は改行で区切る)</label>
+                <textarea id="form-links" rows="2" placeholder="https://amazon.co.jp/...&#10;https://rakuten.co.jp/..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="form-notes" data-i18n="lbl_notes">備考</label>
+                <textarea id="form-notes" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="form-payment" data-i18n="lbl_payment">決済方法</label>
+                <input type="text" id="form-payment" list="list-payment" placeholder="クレジットカード、PayPayなど">
+                <datalist id="list-payment"></datalist>
+            </div>
+            <div style="text-align: right; gap: 10px; display: flex; justify-content: flex-end; margin-top: 25px;">
+                <button type="button" class="btn-secondary" onclick="closeModal('add-modal')" data-i18n="btn_cancel">キャンセル</button>
+                <button type="submit" class="btn-primary" data-i18n="btn_save">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="detail-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('detail-modal')">&times;</span>
+        <h2 data-i18n="modalDetailTitle" style="margin-top: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.5px;">商品詳細</h2>
+        <div id="detail-content" style="font-size: 14px; line-height: 1.6;">
+            </div>
+        <div style="text-align: right; margin-top: 25px; gap: 10px; display: flex; justify-content: flex-end;" id="detail-actions">
+            </div>
+    </div>
+</div>
+
+<div id="setting-modal" class="modal">
+    <div class="modal-content" style="max-width: 550px;">
+        <span class="close-btn" onclick="closeModal('setting-modal')">&times;</span>
+        <h2 data-i18n="settingTitle" style="margin-top: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.5px;">設定</h2>
+        
+        <div class="form-group">
+            <label data-i18n="settingLang">言語の変更 / Language</label>
+            <select id="setting-lang-select" onchange="window.changeLanguage(this.value)">
+                <option value="ja">日本語</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+
+        <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+            <label data-i18n="settingAuth">Googleアカウント連携</label>
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 5px;">
+                <span id="user-info" style="text-align: left; font-size: 11px; color: var(--neutral-grey); line-height: 1.4;">Google連携</span>
+                <button id="btn-login" class="btn-secondary" onclick="loginWithGoogle()">Googleログイン</button>
+                <button id="btn-logout" class="btn-secondary" style="display:none;" onclick="logoutGoogle()">ログアウト</button>
+            </div>
+        </div>
+
+        <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+            <label data-i18n="settingCat">分類の追加と消去</label>
+            <div style="display:flex; gap:5px; margin-top:5px;">
+                <input type="text" id="input-new-cat" style="padding:6px;">
+                <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="window.addMasterItem('categories', 'input-new-cat')" data-i18n="btn_add">追加</button>
+            </div>
+            <div id="setting-categories" class="master-tag-container"></div>
+        </div>
+
+        <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+            <label data-i18n="settingLoc">買う場所の追加と消去</label>
+            <div style="display:flex; gap:5px; margin-top:5px;">
+                <input type="text" id="input-new-loc" style="padding:6px;">
+                <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="window.addMasterItem('locations', 'input-new-loc')" data-i18n="btn_add">追加</button>
+            </div>
+            <div id="setting-locations" class="master-tag-container"></div>
+        </div>
+
+        <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+            <label data-i18n="settingBrd">ブランドの追加と消去</label>
+            <div style="display:flex; gap:5px; margin-top:5px;">
+                <input type="text" id="input-new-brd" style="padding:6px;">
+                <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="window.addMasterItem('brands', 'input-new-brd')" data-i18n="btn_add">追加</button>
+            </div>
+            <div id="setting-brands" class="master-tag-container"></div>
+        </div>
+
+        <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+            <label data-i18n="settingPay">決済方法の追加と消去</label>
+            <div style="display:flex; gap:5px; margin-top:5px;">
+                <input type="text" id="input-new-pay" style="padding:6px;">
+                <button type="button" class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="window.addMasterItem('payments', 'input-new-pay')" data-i18n="btn_add">追加</button>
+            </div>
+            <div id="setting-payments" class="master-tag-container"></div>
+        </div>
+
+        <div style="text-align: right; margin-top: 25px;">
+            <button class="btn-secondary" onclick="closeModal('setting-modal')" data-i18n="btn_close">閉じる</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // --- Firebase の設定 ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyDKRhSAeWG3uQOLt95mh_Y1u0QRPaDiZuQ",
+        authDomain: "wish-list-af794.firebaseapp.com",
+        projectId: "wish-list-af794",
+        storageBucket: "wish-list-af794.firebasestorage.app",
+        messagingSenderId: "617756600567",
+        appId: "1:617756600567:web:3bc4979f146210f7054bf2"
+    };
+
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let isFirebaseActive = false;
+
+    if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        try {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            isFirebaseActive = true;
+        } catch (e) {
+            console.error("Firebase初期化エラー:", e);
+        }
+    }
+
+    window.wishItems = [];
+    window.wishSettings = {
+        lang: 'ja',
+        categories: ['文房具', 'ガジェット', '洋服', '日用品'],
+        locations: ['Amazon', '楽天市場', '店舗'],
+        brands: [],
+        payments: ['クレジットカード', 'PayPay', '現金']
+    };
+
+    function loadLocalData() {
+        const data = localStorage.getItem('wish_list_data');
+        window.wishItems = data ? JSON.parse(data) : [];
+        const settingsData = localStorage.getItem('wish_list_settings');
+        if (settingsData) window.wishSettings = JSON.parse(settingsData);
+        window.renderList();
+        window.renderDatalists();
+        window.updateLanguage();
+    }
+
+    function saveLocalData() {
+        localStorage.setItem('wish_list_data', JSON.stringify(window.wishItems));
+        localStorage.setItem('wish_list_settings', JSON.stringify(window.wishSettings));
+    }
+
+    async function syncToCloud() {
+        if (!isFirebaseActive || !currentUser) return;
+        try {
+            await setDoc(doc(db, "users", currentUser.uid), {
+                items: window.wishItems,
+                settings: window.wishSettings,
+                updatedAt: new Date()
+            });
+        } catch (e) {
+            console.error("クラウド同期失敗:", e);
+        }
+    }
+
+    async function loadCloudData(uid) {
+        if (!isFirebaseActive) return;
+        try {
+            const docRef = doc(db, "users", uid);
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+                window.wishItems = docSnap.data().items || [];
+                if (docSnap.data().settings) window.wishSettings = docSnap.data().settings;
+            } else {
+                window.wishItems = [];
+            }
+            window.renderList();
+            window.renderDatalists();
+            window.updateLanguage();
+        } catch (e) {
+            console.error("クラウド読み込み失敗:", e);
+        }
+    }
+
+    window.updateAuthUI = function(user) {
+        const userInfo = document.getElementById('user-info');
+        const loginBtn = document.getElementById('btn-login');
+        const logoutBtn = document.getElementById('btn-logout');
+        const isEn = window.wishSettings.lang === 'en';
+
+        if (user) {
+            currentUser = user;
+            userInfo.textContent = (isEn ? `Signed in as: ` : `サインイン中: `) + user.displayName;
+            loginBtn.style.display = 'none';
+            logoutBtn.style.display = 'block';
+            if (isFirebaseActive && !user.isDummy) {
+                loadCloudData(user.uid);
+            } else {
+                loadLocalData();
+            }
+        } else {
+            currentUser = null;
+            userInfo.textContent = isEn 
+                ? "To enable Google sync, please configure the Firebase settings inside the code."
+                : "Google連携を利用するには、コード内のFirebase設定を行ってください。現在はローカルモードで動作しています。";
+            loginBtn.style.display = 'block';
+            logoutBtn.style.display = 'none';
+            loadLocalData();
+        }
+    };
+
+    if (isFirebaseActive && auth) {
+        // リダイレクト後のログイン結果を取得
+        
+        onAuthStateChanged(auth, async (user) => {
+            window.updateAuthUI(user);
+        });
+    } else {
+        loadLocalData();
+    }
+
+    window.loginWithGoogle = function() {
+        const isEn = window.wishSettings.lang === 'en';
+        if (!isFirebaseActive) {
+            const promptMsg = isEn ? "Enter Google account name (for testing):" : "Googleアカウント名（テスト用）を入力してください:";
+            const name = prompt(promptMsg, "Test User");
+            if (name) {
+                window.updateAuthUI({ displayName: name, uid: "dummy_" + name, isDummy: true });
+            }
+            return;
+        }
+        const provider = new GoogleAuthProvider();
+        // スマホ環境でも確実にGoogle全画面ログインを呼び出すリダイレクト方式に変更
+        signInWithPopup(auth, provider).catch(err => alert("ログインエラー: " + err.message));
+    };
+
+    window.logoutGoogle = function() {
+        if (isFirebaseActive && auth.currentUser) {
+            signOut(auth).then(() => {
+                window.wishItems = [];
+                loadLocalData();
+            });
+        } else {
+            window.updateAuthUI(null);
+        }
+    };
+
+    window.persistData = function() {
+        saveLocalData();
+        if (currentUser) {
+            syncToCloud();
+        }
+    };
+</script>
+
+<script>
+    // 多言語辞書（ネイティブで自然な英語表現に最適化）
+    const i18n = {
+        ja: {
+            title: "Wish List", addBtn: "商品を追加", sortLabel: "並び替え",
+            sort_priceAsc: "【価格の安い順】", sort_priceDesc: "【価格の高い順】",
+            sort_brand: "【ブランドごと】", sort_category: "【分類ごと】",
+            sort_payment: "【決済方法ごと】", sort_location: "【買う場所ごと】",
+            th_photo: "写真", th_name: "商品名", th_brand: "ブランド", th_price: "値段", th_detail: "詳細", th_buy: "購入",
+            settingBtn: "設定", modalAddTitle: "商品を追加", modalDetailTitle: "商品詳細",
+            lbl_name: "商品名 *", lbl_category: "分類（文房具、家電など）", lbl_location: "買う場所（店舗名やAmazonなど）",
+            lbl_brand: "ブランド", lbl_price: "値段 (半角数字)", lbl_photo: "写真（デバイスから複数選択可）",
+            lbl_link: "リンクURL (複数は改行で区切る)", lbl_notes: "備考", lbl_payment: "決済方法",
+            btn_cancel: "キャンセル", btn_save: "保存", btn_add: "追加", btn_close: "閉じる",
+            settingTitle: "設定", settingLang: "言語の変更 / Language", settingAuth: "Googleアカウント連携",
+            settingCat: "分類の追加と消去", settingLoc: "買う場所の追加と消去", settingBrd: "ブランドの追加と消去", settingPay: "決済方法の追加と消去"
+        },
+        en: {
+            title: "Wish List", addBtn: "Add Item", sortLabel: "Sort by",
+            sort_priceAsc: "Price: Low to High", sort_priceDesc: "Price: High to Low",
+            sort_brand: "Brand", sort_category: "Category",
+            sort_payment: "Payment Method", sort_location: "Location",
+            th_photo: "Photo", th_name: "Item", th_brand: "Brand", th_price: "Price", th_detail: "Details", th_buy: "Purchased",
+            settingBtn: "Settings", modalAddTitle: "Add New Item", modalDetailTitle: "Item Details",
+            lbl_name: "Item Name *", lbl_category: "Category (e.g., Stationery, Electronics)", lbl_location: "Where to Buy (e.g., Store name, Amazon)",
+            lbl_brand: "Brand", lbl_price: "Price", lbl_photo: "Photos (Multiple choices allowed)",
+            lbl_link: "Links (One URL per line)", lbl_notes: "Notes", lbl_payment: "Payment Method",
+            btn_cancel: "Cancel", btn_save: "Save", btn_add: "Add", btn_close: "Close",
+            settingTitle: "Settings", settingLang: "Language", settingAuth: "Google Authentication",
+            settingCat: "Categories", settingLoc: "Locations", settingBrd: "Brands", settingPay: "Payment Methods"
+        }
+    };
+
+    window.updateLanguage = function() {
+        const lang = window.wishSettings.lang || 'ja';
+        const d = i18n[lang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (d[key]) {
+                if (el.tagName === 'OPTION') el.text = d[key];
+                else el.textContent = d[key];
+            }
+        });
+    };
+
+    window.changeLanguage = function(lang) {
+        window.wishSettings.lang = lang;
+        window.updateLanguage();
+        if (window.updateAuthUI) {
+            const mockUser = document.getElementById('btn-logout').style.display === 'block' ? { displayName: document.getElementById('user-info').textContent.split(': ')[1] || 'User' } : null;
+            window.updateAuthUI(mockUser);
+        }
+        window.renderList();
+        window.persistData();
+    };
+
+    // マスターデータdatalist更新
+    window.renderDatalists = function() {
+        buildDatalist('list-category', window.wishSettings.categories);
+        buildDatalist('list-location', window.wishSettings.locations);
+        buildDatalist('list-brand', window.wishSettings.brands);
+        buildDatalist('list-payment', window.wishSettings.payments);
+
+        buildSettingTags('setting-categories', window.wishSettings.categories, 'categories');
+        buildSettingTags('setting-locations', window.wishSettings.locations, 'locations');
+        buildSettingTags('setting-brands', window.wishSettings.brands, 'brands');
+        buildSettingTags('setting-payments', window.wishSettings.payments, 'payments');
+    };
+
+    function buildDatalist(id, list) {
+        const dl = document.getElementById(id);
+        if (dl) dl.innerHTML = list.map(v => `<option value="${v}"></option>`).join('');
+    }
+
+    function buildSettingTags(id, list, type) {
+        const container = document.getElementById(id);
+        if (!container) return;
+        container.innerHTML = list.map(v => `
+            <div class="master-tag">
+                <span>${v}</span>
+                <span class="remove-btn" onclick="window.removeMasterItem('${type}', '${v}')">&times;</span>
+            </div>
+        `).join('');
+    }
+
+    window.addMasterItem = function(type, inputId) {
+        const input = document.getElementById(inputId);
+        const val = input.value.trim();
+        if (!val) return;
+        if (!window.wishSettings[type].includes(val)) {
+            window.wishSettings[type].push(val);
+            window.renderDatalists();
+            window.persistData();
+        }
+        input.value = '';
+    };
+
+    window.removeMasterItem = function(type, val) {
+        window.wishSettings[type] = window.wishSettings[type].filter(v => v !== val);
+        window.renderDatalists();
+        window.persistData();
+    };
+
+    let tempPhotos = [];
+
+    function openAddModal() {
+        document.getElementById('modal-title').textContent = window.wishSettings.lang === 'en' ? "Add New Item" : "商品を追加";
+        document.getElementById('item-form').reset();
+        document.getElementById('edit-id').value = "";
+        document.getElementById('file-preview').innerHTML = "";
+        tempPhotos = [];
+        document.getElementById('add-modal').style.display = 'flex';
+    }
+
+    function openSettingModal() {
+        document.getElementById('setting-lang-select').value = window.wishSettings.lang || 'ja';
+        window.renderDatalists();
+        document.getElementById('setting-modal').style.display = 'flex';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function handleFileSelect(event) {
+        const files = event.target.files;
+        tempPhotos = [];
+        const preview = document.getElementById('file-preview');
+        preview.innerHTML = '';
+
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempPhotos.push(e.target.result);
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'detail-img';
+                preview.appendChild(img);
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function textToLines(text) {
+        return text.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+    }
+
+    function saveItem(e) {
+        e.preventDefault();
+        const isEn = window.wishSettings.lang === 'en';
+        
+        const id = document.getElementById('edit-id').value || Date.now().toString();
+        const name = document.getElementById('form-name').value;
+        const category = document.getElementById('form-category').value.trim() || (isEn ? "Uncategorized" : "未分類");
+        const location = document.getElementById('form-location').value.trim();
+        const brand = document.getElementById('form-brand').value.trim() || (isEn ? "Not Specified" : "未登録");
+        const price = document.getElementById('form-price').value ? parseInt(document.getElementById('form-price').value, 10) : null;
+        const links = textToLines(document.getElementById('form-links').value);
+        const notes = document.getElementById('form-notes').value;
+        const payment = document.getElementById('form-payment').value.trim();
+
+        if (category && category !== "未分類" && category !== "Uncategorized" && !window.wishSettings.categories.includes(category)) {
+            window.wishSettings.categories.push(category);
+        }
+        if (location && !window.wishSettings.locations.includes(location)) {
+            window.wishSettings.locations.push(location);
+        }
+        if (brand && brand !== "未登録" && brand !== "Not Specified" && !window.wishSettings.brands.includes(brand)) {
+            window.wishSettings.brands.push(brand);
+        }
+        if (payment && !window.wishSettings.payments.includes(payment)) {
+            window.wishSettings.payments.push(payment);
+        }
+        window.renderDatalists();
+
+        const existingIndex = window.wishItems.findIndex(item => item.id === id);
+        let photos = [...tempPhotos];
+        if (existingIndex > -1 && photos.length === 0) {
+            photos = window.wishItems[existingIndex].photos || [];
+        }
+
+        const itemData = {
+            id, name, category, location, brand, price, photos, links, notes, payment,
+            purchased: existingIndex > -1 ? window.wishItems[existingIndex].purchased : false
+        };
+
+        if (existingIndex > -1) {
+            window.wishItems[existingIndex] = itemData;
+        } else {
+            window.wishItems.push(itemData);
+        }
+
+        window.persistData();
+        window.renderList();
+        closeModal('add-modal');
+    }
+
+    function togglePurchase(id, checked) {
+        const item = window.wishItems.find(item => item.id === id);
+        if (item) {
+            item.purchased = checked;
+            window.persistData();
+            window.renderList();
+        }
+    }
+
+    function deleteItem(id) {
+        const msg = window.wishSettings.lang === 'en' ? "Are you sure you want to delete this item?" : "この商品を削除してもよろしいですか？";
+        if(confirm(msg)) {
+            window.wishItems = window.wishItems.filter(item => item.id !== id);
+            window.persistData();
+            window.renderList();
+            closeModal('detail-modal');
+        }
+    }
+
+    function showDetail(id) {
+        const item = window.wishItems.find(item => item.id === id);
+        if (!item) return;
+
+        const isEn = window.wishSettings.lang === 'en';
+        let linksHtml = item.links && item.links.length ? item.links.map((lnk, i) => `<a href="${lnk}" target="_blank">${isEn ? 'Link':'リンク'} ${i+1} 🔗</a>`).join('') : '';
+        let photosHtml = item.photos && item.photos.length ? item.photos.map(p => `<img src="${p}" class="detail-img" onerror="this.style.display='none'">`).join('') : '';
+
+        const content = document.getElementById('detail-content');
+        content.innerHTML = `
+            <p><strong>${isEn?'Item Name':'商品名'}:</strong> ${item.name}</p>
+            <p><strong>${isEn?'Category':'分類'}:</strong> ${item.category}</p>
+            <p><strong>${isEn?'Brand':'ブランド'}:</strong> ${item.brand}</p>
+            <p><strong>${isEn?'Price':'値段'}:</strong> ${item.price !== null ? '¥' + item.price.toLocaleString() : (isEn?'Not Specified':'未登録')}</p>
+            <p><strong>${isEn?'Where to Buy':'買う場所'}:</strong> ${item.location || (isEn?'Not Specified':'未登録')}</p>
+            <p><strong>${isEn?'Payment Method':'決済方法'}:</strong> ${item.payment || (isEn?'Not Specified':'未登録')}</p>
+            <p><strong>${isEn?'Notes':'備考'}:</strong><br>${item.notes ? item.notes.replace(/\n/g, '<br>') : (isEn?'None':'なし')}</p>
+            <div><strong>${isEn?'Photos':'すべての写真'}:</strong><div class="detail-photos">${photosHtml}</div></div>
+            <div style="margin-top:15px;"><strong>${isEn?'Links':'リンク一覧'}:</strong><div class="detail-links">${linksHtml}</div></div>
+        `;
+
+        document.getElementById('detail-actions').innerHTML = `
+            <button class="btn-danger" onclick="deleteItem('${item.id}')">${isEn?'Delete':'削除'}</button>
+            <button class="btn-secondary" onclick="closeModal('detail-modal')">${isEn?'Close':'閉じる'}</button>
+        `;
+
+        document.getElementById('detail-modal').style.display = 'flex';
+    }
+
+    window.renderList = function() {
+        const tbody = document.getElementById('wish-list-body');
+        tbody.innerHTML = '';
+
+        const sortBy = document.getElementById('sort-select').value;
+        let displayItems = [...window.wishItems];
+        const isEn = window.wishSettings.lang === 'en';
+        const pKey = isEn ? 'Purchased' : '購入済み';
+
+        if (sortBy === 'price-asc') {
+            displayItems.sort((a, b) => {
+                const priceA = a.price === null ? Infinity : a.price;
+                const priceB = b.price === null ? Infinity : b.price;
+                return priceA - priceB;
+            });
+            renderRows(displayItems, tbody);
+
+        } else if (sortBy === 'price-desc') {
+            displayItems.sort((a, b) => {
+                const priceA = a.price === null ? -Infinity : a.price;
+                const priceB = b.price === null ? -Infinity : b.price;
+                return priceB - priceA;
+            });
+            renderRows(displayItems, tbody);
+
+        } else if (sortBy === 'brand') {
+            const groups = {};
+            displayItems.forEach(item => {
+                let key = item.purchased ? pKey : (item.brand || '-');
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(item);
+            });
+            const keys = Object.keys(groups).filter(k => k !== pKey).sort();
+            if (groups[pKey]) keys.push(pKey);
+            keys.forEach(key => {
+                const tr = document.createElement('tr');
+                tr.className = 'group-header';
+                tr.innerHTML = `<td colspan="6" style="padding: 10px 12px;">🏷️ ${isEn?'Brand':'ブランド'}: ${key}</td>`;
+                tbody.appendChild(tr);
+                renderRows(groups[key], tbody);
+            });
+
+        } else if (sortBy === 'category') {
+            const groups = {};
+            displayItems.forEach(item => {
+                let key = item.purchased ? pKey : (item.category || '-');
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(item);
+            });
+            const keys = Object.keys(groups).filter(k => k !== pKey).sort();
+            if (groups[pKey]) keys.push(pKey);
+            keys.forEach(key => {
+                const tr = document.createElement('tr');
+                tr.className = 'group-header';
+                tr.innerHTML = `<td colspan="6" style="padding: 10px 12px;">📦 ${isEn?'Category':'分類'}: ${key}</td>`;
+                tbody.appendChild(tr);
+                renderRows(groups[key], tbody);
+            });
+
+        } else if (sortBy === 'payment') {
+            const groups = {};
+            displayItems.forEach(item => {
+                let key = item.purchased ? pKey : (item.payment || (isEn ? "Not Specified" : "未登録"));
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(item);
+            });
+            const keys = Object.keys(groups).filter(k => k !== pKey).sort();
+            if (groups[pKey]) keys.push(pKey);
+            keys.forEach(key => {
+                const tr = document.createElement('tr');
+                tr.className = 'group-header';
+                tr.innerHTML = `<td colspan="6" style="padding: 10px 12px;">💳 ${isEn?'Payment Method':'決済方法'}: ${key}</td>`;
+                tbody.appendChild(tr);
+                renderRows(groups[key], tbody);
+            });
+
+        } else if (sortBy === 'location') {
+            const groups = {};
+            displayItems.forEach(item => {
+                let key = item.purchased ? pKey : (item.location || (isEn ? "Not Specified" : "未登録"));
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(item);
+            });
+            const keys = Object.keys(groups).filter(k => k !== pKey).sort();
+            if (groups[pKey]) keys.push(pKey);
+            keys.forEach(key => {
+                const tr = document.createElement('tr');
+                tr.className = 'group-header';
+                tr.innerHTML = `<td colspan="6" style="padding: 10px 12px;">📍 ${isEn?'Location':'買う場所'}: ${key}</td>`;
+                tbody.appendChild(tr);
+                renderRows(groups[key], tbody);
+            });
+        }
+    };
+
+    function renderRows(items, targetTbody) {
+        items.forEach(item => {
+            const tr = document.createElement('tr');
+            if (item.purchased) {
+                tr.classList.add('purchased-row');
+            }
+
+            const hasPhoto = item.photos && item.photos.length > 0;
+            const thumbnailHtml = hasPhoto 
+                ? `<img src="${item.photos[0]}" class="thumbnail" onerror="this.style.display='none'">` 
+                : '';
+            const priceText = item.price !== null ? `¥${item.price.toLocaleString()}` : '-';
+
+            tr.innerHTML = `
+                <td class="col-photo">
+                    ${thumbnailHtml}
+                </td>
+                <td class="col-name">
+                    <div class="item-title">${item.name}</div>
+                    <div class="item-category">${item.category}</div>
+                    <div class="item-location">${item.location ? '📍 ' + item.location : ''}</div>
+                </td>
+                <td class="col-brand">${item.brand || '-'}</td>
+                <td class="col-price">${priceText}</td>
+                <td class="col-detail">
+                    <button class="btn-detail" onclick="showDetail('${item.id}')">${window.wishSettings.lang === 'en' ? 'Details':'詳細'}</button>
+                </td>
+                <td class="col-buy">
+                    <input type="checkbox" ${item.purchased ? 'checked' : ''} onchange="togglePurchase('${item.id}', this.checked)">
+                </td>
+            `;
+            targetTbody.appendChild(tr);
+        });
+    }
+
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
